@@ -1,3 +1,4 @@
 # Python 캐시 파일
 __pycache__/
-*.pyc
+fonts.cpython-314.pyc
+story.cpython-314.pyc

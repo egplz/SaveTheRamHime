@@ -30,6 +30,10 @@ small_font = get_font(20)
 # 이미지 불러오기
 # --------------------
 
+computer_lord_image = pygame.image.load(
+    "images/computerlord.png"
+).convert_alpha()
+
 attack_effect_image = pygame.image.load(
     "images/attack_effect1.png"
 ).convert_alpha()
@@ -165,15 +169,28 @@ princess_hp = 16
 princess_max_hp = 16
 
 # --------------------
-# 튜토
+# 대사
 # --------------------
 
 dialogue = Story(
     [
-        ("RAM 공주", "저기... 당신은 누구인가요?"),
-        ("RAM 공주", "제 왕국이 위험에 빠졌어요."),
-        ("RAM 공주", "마우스로 적을 공격해서 저를 지켜주세요!"),
-        ("RAM 공주", "부탁드릴게요!")
+        ("RAM 공주", "당신은... 빛의 용사?",princess_image,),
+        ("CP 마왕", "뭐야 이 변태 같은 놈은. 가소롭군."),
+        ("RAM 공주", "저 사악한 마왕이 저를 데려가려고 해요!",princess_image,),
+        ("RAM 공주", "마우스로 적을 공격해서 저를 지켜주세요!",princess_image,),
+        ("RAM 공주", "부탁드릴게요!",princess_image,)
+    ]
+)
+
+ending = Story(
+    [
+        ("CP 마왕", "젠장.. 내 부하들을 모두 해치우다니..."),
+        ("CP 마왕", "ㅇ..오 오지마라! 그딴 팬티를 입고 다가오지 말란 말이다!!"),
+        ("CP 마왕", "끄아아악!!"),
+        ("RAM 공주", "감사합니다 용사님!"),
+        ("RAM 공주", "덕분에 이 지긋지긋한 mainboard에서 해방될 수 있었어요"),
+        ("RAM 공주", "앞으로 부탁드릴게요!"),
+        ("Happyday0923", "그렇게 RAM 공주와 빛의 용사는 오래오래 행복하게 살았답니다~")
     ]
 )
 
@@ -200,12 +217,14 @@ while running:
 
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
+                    dialogue.start()
                     game_state = "tutorial"
 
         elif game_state == "tutorial":
             
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if dialogue.active:
+
                     dialogue.next()
 
                     if dialogue.active == False:
@@ -242,6 +261,16 @@ while running:
                             "pos": hit_effect_pos,
                             "timer": 0.1
                         })
+        else: #ending
+
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if ending.active:
+            
+                    ending.next()
+            
+                    if ending.active == False:
+                        print("")
+                        #대충 엔딩화면
                     
     # 화면 밖 못 나가게
     princess_rect.clamp_ip(screen.get_rect())

@@ -13,6 +13,10 @@ class Story:
         self.font = get_font(35)
         self.name_font = get_bold_font(45)
 
+    def start(self):
+
+        self.index = 0
+        self.active = True
 
     def next(self):
 
@@ -50,9 +54,7 @@ class Story:
             3
         )
 
-
-        name, text = self.lines[self.index]
-
+        name, text, image, position = self.lines[self.index]
 
         # 이름
         name_surface = self.name_font.render(
@@ -78,3 +80,12 @@ class Story:
             text_surface,
             (80,660)
         )
+
+
+        #이미지
+        screen.blit(
+            image,
+            image.get_rect(
+                center=position
+            )
+)
