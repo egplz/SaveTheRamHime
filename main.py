@@ -1,6 +1,7 @@
 import sys
 import pygame
 import random
+from story import Story
 
 # --------------------
 # 초기화
@@ -135,6 +136,19 @@ princess_hp = 16
 princess_max_hp = 16
 
 # --------------------
+# 튜토
+# --------------------
+
+dialogue = Story(
+    [
+        ("RAM 공주", "저기... 당신은 누구인가요?"),
+        ("RAM 공주", "제 왕국이 위험에 빠졌어요."),
+        ("RAM 공주", "마우스로 적을 공격해서 저를 지켜주세요!"),
+        ("RAM 공주", "부탁드릴게요!")
+    ]
+)
+
+# --------------------
 # 게임 루프
 # --------------------
 running = True
@@ -157,8 +171,17 @@ while running:
 
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
-                    game_state = "game"
+                    game_state = "tutorial"
 
+        elif game_state == "tutorial":
+
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if dialogue.active:
+                    dialogue.next()
+
+                    if dialogue.active == False:
+                        game_state = "game"
+        
         elif game_state == "game":
 
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -204,6 +227,12 @@ while running:
 
         screen.blit(title, title.get_rect(center=(WIDTH//2, HEIGHT//2-50)))
         screen.blit(start, start.get_rect(center=(WIDTH//2, HEIGHT//2+40)))
+    # --------------------
+    # 튜토 화면
+    # --------------------
+    elif game_state == "tutorial":
+
+        dialogue.draw(screen)
 
     # --------------------
     # 인게임 화면
