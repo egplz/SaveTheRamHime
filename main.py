@@ -16,7 +16,12 @@ pygame.display.set_caption("충치 디펜스")
 
 clock = pygame.time.Clock()
 
+# --------------------
+# 이미지 불러오기
+# --------------------
+hit_effect_image = pygame.image.load("images/hit_effect.png").convert_alpha()
 
+effects = []
 # --------------------
 # 플레이어
 # --------------------
@@ -65,6 +70,11 @@ while running:
 
     dt = clock.tick(FPS) / 1000
 
+    for effect in effects:
+        effect["timer"] -= dt
+
+    effects = [effect for effect in effects if effect["timer"] > 0]
+
     for enemy in enemies:
         enemy["rect"].y += enemy_speed
 
@@ -77,6 +87,11 @@ while running:
             running = False
         if event.type == pygame.MOUSEBUTTONDOWN:
             mouse_pos = pygame.mouse.get_pos()
+            effects.append({
+                "image": hit_effect_image,
+                "pos": mouse_pos,
+                "timer": 0.2      # 0.2초 동안 표시
+            })
 
             for enemy in enemies:
                 if enemy["rect"].collidepoint(mouse_pos):
@@ -118,14 +133,9 @@ while running:
     # 플레이어
     pygame.draw.rect(screen, (0, 120, 255), player)
 
-    # 플레이어 -> 마우스 선
-    pygame.draw.line(
-        screen,
-        (255, 0, 0),
-        player.center,
-        mouse_pos,
-        3
-    )
+    for effect in effects:
+        rect = effect["image"].get_rect(center=effect["pos"])
+        screen.blit(effect["image"], rect)
 
     pygame.display.flip()
 
