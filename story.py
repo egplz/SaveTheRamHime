@@ -1,5 +1,4 @@
 import pygame
-import os
 from fonts import get_font, get_bold_font
 
 class Story:

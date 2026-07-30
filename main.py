@@ -1,6 +1,7 @@
 import sys
 import pygame
 import random
+import os
 from story import Story
 from fonts import get_font, get_bold_font
 
@@ -30,55 +31,78 @@ small_font = get_font(20)
 # 이미지 불러오기
 # --------------------
 
+BASE_DIR = os.path.dirname(__file__)
+
+
 computer_lord_image = pygame.image.load(
-    "images/computerlord.png"
+    os.path.join(BASE_DIR, "images", "computerlord.png")
 ).convert_alpha()
+
 
 attack_effect_image = pygame.image.load(
-    "images/attack_effect1.png"
+    os.path.join(BASE_DIR, "images", "attack_effect1.png")
 ).convert_alpha()
+
 
 hit_effect_image = pygame.image.load(
-    "images/hit_effect.png"
+    os.path.join(BASE_DIR, "images", "hit_effect.png")
 ).convert_alpha()
 
-princess_original = pygame.image.load("images/ramhime1.png").convert_alpha()
+
+princess_original = pygame.image.load(
+    os.path.join(BASE_DIR, "images", "ramhime1.png")
+).convert_alpha()
+
 
 princess_original = pygame.transform.scale(
     princess_original,
     (100, 100)
 )
-princess_original_rect = princess_original.get_rect(center=(WIDTH // 2, HEIGHT // 2))
 
-cursor_image = pygame.image.load("images/star_red1.png").convert_alpha()
+princess_original_rect = princess_original.get_rect(
+    center=(WIDTH // 2, HEIGHT // 2)
+)
+
+
+cursor_image = pygame.image.load(
+    os.path.join(BASE_DIR, "images", "star_red1.png")
+).convert_alpha()
+
 
 princess_image = pygame.transform.scale(
     princess_original,
     (500, 500)
 )
 
+
 princess_image = pygame.transform.flip(
-            princess_image,
-            True,
-            False
-        )
+    princess_image,
+    True,
+    False
+)
 
 
 princess_rect = princess_image.get_rect(
-            center=(200, 400)
-        )
+    center=(200, 400)
+)
+
 
 attack_effect_image = pygame.transform.scale(
     attack_effect_image,
-    (70,70)
+    (70, 70)
 )
+
 
 hit_effect_image = pygame.transform.scale(
     hit_effect_image,
-    (40,40)
+    (40, 40)
 )
 
-cursor_image = pygame.transform.scale(cursor_image, (70, 70))
+
+cursor_image = pygame.transform.scale(
+    cursor_image,
+    (70, 70)
+)
 
 effects = []
 
@@ -167,6 +191,8 @@ spawn_timer = 0
 
 princess_hp = 16
 princess_max_hp = 16
+kill_count = 0
+kill_goal = 30
 
 # --------------------
 # 대사
@@ -300,9 +326,15 @@ while running:
     # --------------------
     # 인게임 화면
     # --------------------
-    else:
+    elif game_state == "ending":
 
         screen.blit(princess_original, princess_original_rect)
+        dead_enemies = [
+            enemy for enemy in enemies
+            if enemy["hp"] <= 0
+        ]
+
+        kill_count += len(dead_enemies)
 
         enemies = [enemy for enemy in enemies if enemy["hp"] > 0]
 
@@ -368,6 +400,14 @@ while running:
         if princess_hp == 0:
             pygame.quit()
             sys.exit()
+
+        if kill_count >= kill_goal:
+
+            ending.start()
+            game_state = "ending"
+    else:
+
+        ending.draw(screen)
         
         mouse_x, mouse_y = pygame.mouse.get_pos()
         screen.blit(cursor_image, (mouse_x, mouse_y))
