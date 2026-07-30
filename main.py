@@ -5,6 +5,7 @@ import random
 # --------------------
 # 초기화
 # --------------------
+
 pygame.init()
 
 WIDTH = 800
@@ -26,6 +27,7 @@ small_font = pygame.font.SysFont(None, 40)
 # --------------------
 # 이미지 불러오기
 # --------------------
+
 hit_effect_image = pygame.image.load("images/hit_effect.png").convert_alpha()
 princess_image = pygame.image.load("images/ramhime1.png").convert_alpha()
 cursor_image = pygame.image.load("images/star_red1.png").convert_alpha()
@@ -44,6 +46,26 @@ hit_effect_image = pygame.transform.scale(
 cursor_image = pygame.transform.scale(cursor_image, (70, 70))
 
 effects = []
+
+# --------------------
+# 체력바
+# --------------------
+
+def draw_hp_bar(surface, x, y, width, height, hp, max_hp):
+    
+    pygame.draw.rect(
+        surface,
+        (255, 0, 0),
+        (x, y, width, height)
+    )
+
+    current_width = width * (hp / max_hp)
+
+    pygame.draw.rect(
+        surface,
+        (0, 255, 0),
+        (x, y, current_width, height)
+    )
 
 # --------------------
 # 적 몹 
@@ -79,7 +101,8 @@ def spawn_enemy():
             size,
             size
         ),
-        "hp": 3
+        "hp": 3,
+        "max_hp": 3
     }
 
     enemies.append(enemy)
@@ -89,6 +112,7 @@ spawn_enemy()
 spawn_timer = 0
 
 princess_hp = 16
+princess_max_hp = 16
 
 # --------------------
 # 게임 루프
@@ -170,6 +194,15 @@ while running:
                 princess_hp -= 1
 
             pygame.draw.rect(screen, (255,0,0), enemy["rect"])
+            draw_hp_bar(
+                screen,
+                enemy["rect"].x,
+                enemy["rect"].y - 10,
+                50,
+                5,
+                enemy["hp"],
+                enemy["max_hp"]
+            )
 
         spawn_timer += dt
         
@@ -183,6 +216,15 @@ while running:
 
         effects = [effect for effect in effects if effect["timer"] > 0]
 
+        draw_hp_bar(
+        screen,
+            300,
+            50,
+            200,
+            20,
+            princess_hp,
+            princess_max_hp
+        )
         if princess_hp == 0:
             pygame.quit()
             sys.exit()
