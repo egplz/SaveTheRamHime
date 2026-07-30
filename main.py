@@ -2,6 +2,7 @@ import sys
 import pygame
 import random
 from story import Story
+from fonts import get_font, get_bold_font
 
 # --------------------
 # 초기화
@@ -22,8 +23,8 @@ pygame.mouse.set_visible(False)
 
 game_state = "menu"   # menu, game
 
-font = pygame.font.SysFont(None, 80)
-small_font = pygame.font.SysFont(None, 40)
+font = get_bold_font(60)
+small_font = get_font(20)
 
 # --------------------
 # 이미지 불러오기
@@ -37,14 +38,31 @@ hit_effect_image = pygame.image.load(
     "images/hit_effect.png"
 ).convert_alpha()
 
-princess_image = pygame.image.load("images/ramhime1.png").convert_alpha()
+princess_original = pygame.image.load("images/ramhime1.png").convert_alpha()
+
+princess_original = pygame.transform.scale(
+    princess_original,
+    (100, 100)
+)
+princess_original_rect = princess_original.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+
 cursor_image = pygame.image.load("images/star_red1.png").convert_alpha()
 
 princess_image = pygame.transform.scale(
-    princess_image,
-    (100, 100)
+    princess_original,
+    (500, 500)
 )
-princess_rect = princess_image.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+
+princess_image = pygame.transform.flip(
+            princess_image,
+            True,
+            False
+        )
+
+
+princess_rect = princess_image.get_rect(
+            center=(200, 400)
+        )
 
 attack_effect_image = pygame.transform.scale(
     attack_effect_image,
@@ -87,6 +105,7 @@ def draw_hp_bar(surface, x, y, width, height, hp, max_hp):
 enemies = []
 
 def spawn_enemy():
+
     size = 50
 
     side = random.randint(0,3)
@@ -107,6 +126,15 @@ def spawn_enemy():
         x = WIDTH
         y = random.randint(0, HEIGHT)
 
+    enemy_names = [
+            "Discord 화면공유",
+            "Chrome 탭 37개",
+            "4K 영상 재생",
+            "Blender 렌더링",
+            "Windows Update",
+            "AI 모델 학습",
+        ]
+
     enemy = {
         "rect": pygame.Rect(
             x,
@@ -114,6 +142,7 @@ def spawn_enemy():
             size,
             size
         ),
+        "name": random.choice(enemy_names),
         "hp": 3,
         "max_hp": 3,
         "attack_timer": 1
@@ -174,7 +203,7 @@ while running:
                     game_state = "tutorial"
 
         elif game_state == "tutorial":
-
+            
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if dialogue.active:
                     dialogue.next()
@@ -222,7 +251,7 @@ while running:
     # --------------------
     if game_state == "menu":
 
-        title = font.render("CAVITY DEFENSE", True, (0,0,0))
+        title = font.render("Save The Ram Hime!", True, (0,0,0))
         start = small_font.render("Press SPACE", True, (80,80,80))
 
         screen.blit(title, title.get_rect(center=(WIDTH//2, HEIGHT//2-50)))
@@ -232,18 +261,25 @@ while running:
     # --------------------
     elif game_state == "tutorial":
 
+        screen.blit(
+            princess_image,
+            princess_rect
+        )
+
         dialogue.draw(screen)
 
     # --------------------
     # 인게임 화면
     # --------------------
     else:
-        
+
+        screen.blit(princess_original, princess_original_rect)
+
         enemies = [enemy for enemy in enemies if enemy["hp"] > 0]
 
         for enemy in enemies:
-            dx = princess_rect.centerx - enemy["rect"].centerx
-            dy = princess_rect.centery - enemy["rect"].centery
+            dx = princess_original_rect.centerx - enemy["rect"].centerx
+            dy = princess_original_rect.centerx - enemy["rect"].centery
         
             distance = (dx*dx + dy*dy) ** 0.5
             enemy["attack_timer"] -= dt
@@ -258,10 +294,20 @@ while running:
                     princess_hp -= 1
                     enemy["attack_timer"] = attack_delay
 
-            pygame.draw.rect(screen, (255,0,0), enemy["rect"])
+            text = small_font.render(
+                enemy["name"],
+                True,
+                (0,0,0)
+            )
+
+            screen.blit(
+                text,
+                text.get_rect(center=enemy["rect"].center)
+            )
+
             draw_hp_bar(
                 screen,
-                enemy["rect"].x,
+                enemy["rect"].centerx -25 ,
                 enemy["rect"].y - 10,
                 50,
                 5,
@@ -294,7 +340,6 @@ while running:
             pygame.quit()
             sys.exit()
         
-        screen.blit(princess_image, princess_rect)
         mouse_x, mouse_y = pygame.mouse.get_pos()
         screen.blit(cursor_image, (mouse_x, mouse_y))
     pygame.display.flip()
