@@ -28,7 +28,14 @@ small_font = pygame.font.SysFont(None, 40)
 # 이미지 불러오기
 # --------------------
 
-hit_effect_image = pygame.image.load("images/hit_effect.png").convert_alpha()
+attack_effect_image = pygame.image.load(
+    "images/attack_effect1.png"
+).convert_alpha()
+
+hit_effect_image = pygame.image.load(
+    "images/hit_effect.png"
+).convert_alpha()
+
 princess_image = pygame.image.load("images/ramhime1.png").convert_alpha()
 cursor_image = pygame.image.load("images/star_red1.png").convert_alpha()
 
@@ -38,9 +45,14 @@ princess_image = pygame.transform.scale(
 )
 princess_rect = princess_image.get_rect(center=(WIDTH // 2, HEIGHT // 2))
 
+attack_effect_image = pygame.transform.scale(
+    attack_effect_image,
+    (70,70)
+)
+
 hit_effect_image = pygame.transform.scale(
     hit_effect_image,
-    (50, 50)
+    (40,40)
 )
 
 cursor_image = pygame.transform.scale(cursor_image, (70, 70))
@@ -102,10 +114,18 @@ def spawn_enemy():
             size
         ),
         "hp": 3,
-        "max_hp": 3
+        "max_hp": 3,
+        "attack_timer": 1
     }
 
     enemies.append(enemy)
+
+# --------------------
+# 사용 변수
+# --------------------
+
+attack_range = 70
+attack_delay = 1.0
 
 enemy_speed = 200
 spawn_enemy()
@@ -149,16 +169,27 @@ while running:
                 hit_pos = (mouse_x - 25, mouse_y - 25)
 
                 effects.append({
-                                    "image": hit_effect_image,
-                                    "pos": effect_pos,
-                                    "timer": 0.2      # 0.2초 동안 표시
-                                })
+                    "image": attack_effect_image,
+                    "pos": effect_pos,
+                    "timer": 0.15
+                    })
                 
 
                 for enemy in enemies:
                     if enemy["rect"].collidepoint(hit_pos):
-                        print("맞음!")
+
                         enemy["hp"] -= 1
+
+                        hit_effect_pos = (
+                            enemy["rect"].centerx - 20,
+                            enemy["rect"].centery - 20
+                        )
+
+                        effects.append({
+                            "image": hit_effect_image,
+                            "pos": hit_effect_pos,
+                            "timer": 0.1
+                        })
                     
     # 화면 밖 못 나가게
     princess_rect.clamp_ip(screen.get_rect())
@@ -186,12 +217,17 @@ while running:
             dy = princess_rect.centery - enemy["rect"].centery
         
             distance = (dx*dx + dy*dy) ** 0.5
+            enemy["attack_timer"] -= dt
 
-            if distance != 0:
+            if distance > attack_range:
                 enemy["rect"].x += enemy_speed * dx / distance * dt
                 enemy["rect"].y += enemy_speed * dy / distance * dt
-            if enemy["rect"].colliderect(princess_rect):
-                princess_hp -= 1
+            
+            else:
+
+                if enemy["attack_timer"] <= 0:
+                    princess_hp -= 1
+                    enemy["attack_timer"] = attack_delay
 
             pygame.draw.rect(screen, (255,0,0), enemy["rect"])
             draw_hp_bar(
