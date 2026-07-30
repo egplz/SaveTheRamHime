@@ -18,6 +18,11 @@ clock = pygame.time.Clock()
 
 pygame.mouse.set_visible(False)
 
+game_state = "menu"   # menu, game
+
+font = pygame.font.SysFont(None, 80)
+small_font = pygame.font.SysFont(None, 40)
+
 # --------------------
 # 이미지 불러오기
 # --------------------
@@ -29,6 +34,7 @@ princess_image = pygame.transform.scale(
     princess_image,
     (100, 100)
 )
+princess_rect = princess_image.get_rect(center=(WIDTH // 2, HEIGHT // 2))
 
 hit_effect_image = pygame.transform.scale(
     hit_effect_image,
@@ -38,19 +44,6 @@ hit_effect_image = pygame.transform.scale(
 cursor_image = pygame.transform.scale(cursor_image, (70, 70))
 
 effects = []
-# --------------------
-# 플레이어
-# --------------------
-player_size = 50
-
-player = pygame.Rect(
-    WIDTH // 2 - player_size // 2,
-    HEIGHT // 2 - player_size // 2,
-    player_size,
-    player_size
-)
-
-player_speed = 6
 
 # --------------------
 # 적 몹 
@@ -91,9 +84,11 @@ def spawn_enemy():
 
     enemies.append(enemy)
 
-enemy_speed = 3
-
+enemy_speed = 200
 spawn_enemy()
+spawn_timer = 0
+
+princess_hp = 16
 
 # --------------------
 # 게임 루프
@@ -102,83 +97,99 @@ running = True
 
 while running:
 
+    # --------------------
+    # 기본 작동
+    # --------------------
+
+    screen.fill((230, 230, 230))
     dt = clock.tick(FPS) / 1000
 
-    for effect in effects:
-        effect["timer"] -= dt
-
-    effects = [effect for effect in effects if effect["timer"] > 0]
-
-    for enemy in enemies:
-        dx = player.centerx - enemy["rect"].centerx
-        dy = player.centery - enemy["rect"].centery
-
-        distance = (dx*dx + dy*dy) ** 0.5
-
-        enemy["rect"].x += enemy_speed * dx / distance
-        enemy["rect"].y += enemy_speed * dy / distance
-
-    # ----------------
-    # 이벤트 처리
-    # ----------------
     for event in pygame.event.get():
 
         if event.type == pygame.QUIT:
             running = False
-        if event.type == pygame.MOUSEBUTTONDOWN:
-            mouse_pos = pygame.mouse.get_pos()
-            effects.append({
-                "image": hit_effect_image,
-                "pos": mouse_pos,
-                "timer": 0.2      # 0.2초 동안 표시
-            })
 
-            for enemy in enemies:
-                if enemy["rect"].collidepoint(mouse_pos):
-                    enemy["hp"] -= 1
-                    print(enemy["hp"])
-                    enemies = [enemy for enemy in enemies if enemy["hp"] > 0]
+        if game_state == "menu":
 
-    # ----------------
-    # 입력 처리
-    # ----------------
-    keys = pygame.key.get_pressed()
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_SPACE:
+                    game_state = "game"
 
-    if keys[pygame.K_w]:
-        player.y -= player_speed
+        elif game_state == "game":
 
-    if keys[pygame.K_s]:
-        player.y += player_speed
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                
+                mouse_x, mouse_y = pygame.mouse.get_pos()
 
-    if keys[pygame.K_a]:
-        player.x -= player_speed
+                effect_pos = (mouse_x - 35, mouse_y - 35)
+                hit_pos = (mouse_x - 25, mouse_y - 25)
 
-    if keys[pygame.K_d]:
-        player.x += player_speed
+                effects.append({
+                                    "image": hit_effect_image,
+                                    "pos": effect_pos,
+                                    "timer": 0.2      # 0.2초 동안 표시
+                                })
+                
 
+                for enemy in enemies:
+                    if enemy["rect"].collidepoint(hit_pos):
+                        print("맞음!")
+                        enemy["hp"] -= 1
+                    
     # 화면 밖 못 나가게
-    player.clamp_ip(screen.get_rect())
+    princess_rect.clamp_ip(screen.get_rect())
 
-    # 마우스 좌표
-    mouse_pos = pygame.mouse.get_pos()
+    # --------------------
+    # 메뉴 화면
+    # --------------------
+    if game_state == "menu":
 
-    # ----------------
-    # 그리기
-    # ----------------
-    screen.fill((230, 230, 230))
+        title = font.render("CAVITY DEFENSE", True, (0,0,0))
+        start = small_font.render("Press SPACE", True, (80,80,80))
 
-    for enemy in enemies:
-        pygame.draw.rect(screen, (255, 0, 0), enemy["rect"])
+        screen.blit(title, title.get_rect(center=(WIDTH//2, HEIGHT//2-50)))
+        screen.blit(start, start.get_rect(center=(WIDTH//2, HEIGHT//2+40)))
 
-    # 플레이어
-    screen.blit(princess_image, player)
+    # --------------------
+    # 인게임 화면
+    # --------------------
+    else:
+        
+        enemies = [enemy for enemy in enemies if enemy["hp"] > 0]
 
-    for effect in effects:
-        rect = effect["image"].get_rect(center=effect["pos"])
-        screen.blit(effect["image"], rect)
-    
-    mouse_pos = pygame.mouse.get_pos()
-    screen.blit(cursor_image, mouse_pos)
+        for enemy in enemies:
+            dx = princess_rect.centerx - enemy["rect"].centerx
+            dy = princess_rect.centery - enemy["rect"].centery
+        
+            distance = (dx*dx + dy*dy) ** 0.5
+
+            if distance != 0:
+                enemy["rect"].x += enemy_speed * dx / distance * dt
+                enemy["rect"].y += enemy_speed * dy / distance * dt
+            if enemy["rect"].colliderect(princess_rect):
+                princess_hp -= 1
+
+            pygame.draw.rect(screen, (255,0,0), enemy["rect"])
+
+        spawn_timer += dt
+        
+        if spawn_timer >= 1:
+            spawn_enemy()
+            spawn_timer = 0
+
+        for effect in effects:
+            effect["timer"] -= dt
+            screen.blit(effect["image"], effect["pos"])
+
+        effects = [effect for effect in effects if effect["timer"] > 0]
+
+        if princess_hp == 0:
+            pygame.quit()
+            sys.exit()
+        
+        screen.blit(princess_image, princess_rect)
+        mouse_x, mouse_y = pygame.mouse.get_pos()
+        screen.blit(cursor_image, (mouse_x, mouse_y))
     pygame.display.flip()
 
 pygame.quit()
