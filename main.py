@@ -33,12 +33,6 @@ small_font = get_font(20)
 
 BASE_DIR = os.path.dirname(__file__)
 
-
-computer_lord_image = pygame.image.load(
-    os.path.join(BASE_DIR, "images", "computerlord.png")
-).convert_alpha()
-
-
 attack_effect_image = pygame.image.load(
     os.path.join(BASE_DIR, "images", "attack_effect1.png")
 ).convert_alpha()
@@ -192,7 +186,7 @@ spawn_timer = 0
 princess_hp = 16
 princess_max_hp = 16
 kill_count = 0
-kill_goal = 30
+kill_goal = 15
 
 # --------------------
 # 대사
@@ -200,11 +194,11 @@ kill_goal = 30
 
 dialogue = Story(
     [
-        ("RAM 공주", "당신은... 빛의 용사?",princess_image,),
+        ("RAM 공주", "당신은... 빛의 용사?"),
         ("CP 마왕", "뭐야 이 변태 같은 놈은. 가소롭군."),
-        ("RAM 공주", "저 사악한 마왕이 저를 데려가려고 해요!",princess_image,),
-        ("RAM 공주", "마우스로 적을 공격해서 저를 지켜주세요!",princess_image,),
-        ("RAM 공주", "부탁드릴게요!",princess_image,)
+        ("RAM 공주", "저 사악한 마왕이 저를 데려가려고 해요!"),
+        ("RAM 공주", "마우스로 적을 공격해서 저를 지켜주세요!"),
+        ("RAM 공주", "부탁드릴게요!")
     ]
 )
 
@@ -295,8 +289,8 @@ while running:
                     ending.next()
             
                     if ending.active == False:
-                        print("")
-                        #대충 엔딩화면
+                        pygame.quit()
+                        sys.exit()
                     
     # 화면 밖 못 나가게
     princess_rect.clamp_ip(screen.get_rect())
@@ -326,7 +320,7 @@ while running:
     # --------------------
     # 인게임 화면
     # --------------------
-    elif game_state == "ending":
+    elif game_state == "game":
 
         screen.blit(princess_original, princess_original_rect)
         dead_enemies = [
@@ -378,7 +372,7 @@ while running:
 
         spawn_timer += dt
         
-        if spawn_timer >= 1:
+        if spawn_timer >= 3:
             spawn_enemy()
             spawn_timer = 0
 
@@ -405,12 +399,13 @@ while running:
 
             ending.start()
             game_state = "ending"
+
+        mouse_x, mouse_y = pygame.mouse.get_pos()
+        screen.blit(cursor_image, (mouse_x, mouse_y))
     else:
 
         ending.draw(screen)
         
-        mouse_x, mouse_y = pygame.mouse.get_pos()
-        screen.blit(cursor_image, (mouse_x, mouse_y))
     pygame.display.flip()
 
 pygame.quit()

@@ -53,7 +53,7 @@ class Story:
             3
         )
 
-        name, text, image, position = self.lines[self.index]
+        name, text= self.lines[self.index]
 
         # 이름
         name_surface = self.name_font.render(
@@ -79,12 +79,3 @@ class Story:
             text_surface,
             (80,660)
         )
-
-
-        #이미지
-        screen.blit(
-            image,
-            image.get_rect(
-                center=position
-            )
-)
